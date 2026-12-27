@@ -1,336 +1,795 @@
-<!DOCTYPE html>
-<html lang="id">
+/* =========================
+   FITCHECK FASHION INSIGHTS
+========================= */
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <meta name="description" content="FITCHECK Fashion Insights Dashboard - fashion reviews, ratings, and customer preferences.">
+/* =========================
+   SOFT CHART COLOR EFFECT
+========================= */
 
-    <title>FITCHECK - Fashion Insights</title>
+const softChartEffect = {
 
-    <!-- Google Font: TETAP -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    id: "softChartEffect",
 
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    beforeDatasetsDraw(chart) {
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="style.css">
+        const active = chart.canvas.matches(":hover");
 
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        const datasets = chart.data.datasets;
 
-    <!-- Papa Parse -->
-    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+        datasets.forEach(function(dataset) {
 
-</head>
+            const originalColors = dataset.originalColors;
 
-<body>
+            if (!originalColors) return;
 
-<div class="container">
+            if (chart.config.type === "pie") {
 
-    <!-- HEADER -->
-    <header id="top">
+                dataset.backgroundColor = originalColors.map(function(color) {
 
-        <a href="#top" class="logo">✳ FITCHECK</a>
+                    return active ? color : makePale(color);
 
-        <div class="header-text">
-            FASHION INSIGHTS / 2026
-        </div>
+                });
 
-    </header>
+            } else {
 
+                dataset.backgroundColor = originalColors.map(function(color) {
 
-    <!-- NAVIGATION -->
-    <nav class="section-nav">
+                    return active ? color : makePale(color);
 
-        <a href="#about">ABOUT</a>
-        <a href="#overview">OVERVIEW</a>
-        <a href="#visualization">VISUALIZATION</a>
-        <a href="#insights">INSIGHTS</a>
+                });
 
-    </nav>
+                if (typeof originalColors === "string") {
 
+                    dataset.backgroundColor = active
+                        ? originalColors
+                        : makePale(originalColors);
 
-    <main>
+                }
 
-        <!-- HERO SECTION -->
-        <section class="hero">
+                if (dataset.borderColorOriginal) {
 
-            <div class="hero-content">
+                    dataset.borderColor = active
+                        ? dataset.borderColorOriginal
+                        : makePale(dataset.borderColorOriginal);
 
-                <p class="subtitle">THE FASHION REPORT</p>
+                }
 
-                <h1>
-                    Style speaks.<br>
-                    <span>Data tells.</span>
-                </h1>
+            }
 
-                <p class="description">
-                    Exploring fashion reviews, customer ratings,
-                    and shopping preferences among young consumers.
-                </p>
+        });
 
-                <div class="hero-info">
-                    <span>AGE 18–29</span>
-                    <span>•</span>
-                    <span>FASHION</span>
-                    <span>•</span>
-                    <span>SHOPPING</span>
-                </div>
+    }
 
-                <a href="#visualization" class="explore-button">
-                    EXPLORE THE DATA <span>↘</span>
-                </a>
+};
 
-            </div>
 
+/* Membuat warna lebih pucat */
 
-            <div class="hero-circle">
-                <span>YOUR</span>
-                <strong>STYLE<br>YOUR<br>VOICE</strong>
-            </div>
+function makePale(color) {
 
-        </section>
+    if (!color || typeof color !== "string") {
+        return color;
+    }
 
+    if (color.startsWith("rgba")) {
+        return color.replace(/[\d.]+\)$/g, "0.25)");
+    }
 
-        <!-- ABOUT DASHBOARD -->
-        <section class="information reveal" id="about">
+    if (!color.startsWith("#")) {
+        return color;
+    }
 
-            <strong>ABOUT THIS DASHBOARD</strong>
+    const hex = color.replace("#", "");
 
-            <p>
-                FITCHECK menyajikan analisis ulasan pelanggan
-                e-commerce pakaian dengan rentang usia 18–29 tahun.
-                Dataset yang digunakan adalah Women's E-Commerce
-                Clothing Reviews dari Kaggle.
-            </p>
+    if (hex.length !== 6) {
+        return color;
+    }
 
-        </section>
+    const number = parseInt(hex, 16);
 
+    const r = (number >> 16) & 255;
+    const g = (number >> 8) & 255;
+    const b = number & 255;
 
-        <!-- OVERVIEW -->
-        <section class="section-title reveal" id="overview">
+    const blend = 0.58;
 
-            <p class="section-number">01 / OVERVIEW</p>
+    const newR = Math.round(r + (255 - r) * blend);
+    const newG = Math.round(g + (255 - g) * blend);
+    const newB = Math.round(b + (255 - b) * blend);
 
-            <h2>Fashion at a glance.</h2>
+    return `rgb(${newR}, ${newG}, ${newB})`;
 
-            <p class="section-description">
-                A quick look at customer reviews and product preferences.
-            </p>
+}
 
-        </section>
 
+/* =========================
+   LOAD DATASET
+========================= */
 
-        <!-- STATISTICS -->
-        <section class="stats">
+Papa.parse("clothing_reviews.csv", {
 
-            <div class="stat-card dark reveal">
+    download: true,
+    header: true,
+    skipEmptyLines: true,
 
-                <p>TOTAL REVIEWS</p>
+    complete: function(results) {
 
-                <h3 id="totalReviews">—</h3>
+        const data = results.data;
 
-                <span>Jumlah ulasan pelanggan</span>
 
-            </div>
+        // Filter usia 18–29
+        const youngCustomers = data.filter(function(item) {
 
+            const age = Number(item.Age);
 
-            <div class="stat-card reveal">
+            return age >= 18 && age <= 29;
 
-                <p>AVERAGE RATING</p>
+        });
 
-                <h3 id="averageRating">—</h3>
 
-                <span>Rating dari skala 1–5</span>
+        // Total reviews
+        const totalReviews = youngCustomers.length;
 
-            </div>
 
+        // Average rating
+        let totalRating = 0;
 
-            <div class="stat-card lime reveal">
+        youngCustomers.forEach(function(item) {
 
-                <p>RECOMMENDATION RATE</p>
+            totalRating += Number(item.Rating);
 
-                <h3 id="recommendRate">—</h3>
+        });
 
-                <span>Produk yang direkomendasikan</span>
+        const averageRating = totalReviews > 0
+            ? totalRating / totalReviews
+            : 0;
 
-            </div>
 
+        // Recommendation
+        let recommended = 0;
 
-            <div class="stat-card reveal">
+        youngCustomers.forEach(function(item) {
 
-                <p>FASHION CATEGORY</p>
+            if (Number(item["Recommended IND"]) === 1) {
+                recommended++;
+            }
 
-                <h3 id="totalCategory">—</h3>
+        });
 
-                <span>Jumlah kategori pakaian</span>
+        const notRecommended = totalReviews - recommended;
 
-            </div>
+        const recommendRate = totalReviews > 0
+            ? recommended / totalReviews * 100
+            : 0;
 
-        </section>
 
+        // Categories
+        const categories = {};
 
-        <!-- VISUALIZATION TITLE -->
-        <section class="section-title reveal" id="visualization">
+        youngCustomers.forEach(function(item) {
 
-            <p class="section-number">02 / DATA VISUALIZATION</p>
+            const category = (item["Department Name"] || "").trim();
 
-            <h2>Explore the fashion data.</h2>
+            if (!category) return;
 
-            <p class="section-description">
-                Understanding customer ratings and recommendations
-                through interactive visualizations.
-            </p>
+            categories[category] = (categories[category] || 0) + 1;
 
-        </section>
+        });
 
+        const totalCategory = Object.keys(categories).length;
 
-        <!-- CHARTS -->
-        <section class="chart-grid">
 
-            <!-- BAR CHART -->
-            <div class="chart-card full reveal">
+        /* =========================
+           DISPLAY STATISTICS
+        ========================= */
 
-                <div class="chart-label">
-                    01 — CATEGORY COMPARISON
-                </div>
+        document.getElementById("totalReviews").innerText =
+            totalReviews.toLocaleString("id-ID");
 
-                <h3>Fashion Rating by Category</h3>
+        document.getElementById("averageRating").innerText =
+            averageRating.toFixed(2) + " / 5";
 
-                <p>
-                    Perbandingan rata-rata rating berdasarkan
-                    kategori departemen pakaian.
-                </p>
+        document.getElementById("recommendRate").innerText =
+            recommendRate.toFixed(1) + "%";
 
-                <div class="chart-container">
-                    <canvas id="barChart"></canvas>
-                </div>
+        document.getElementById("totalCategory").innerText =
+            totalCategory;
 
-            </div>
 
+        /* =========================
+           BAR CHART
+        ========================= */
 
-            <!-- PIE CHART -->
-            <div class="chart-card reveal">
+        const categoryRating = {};
+        const categoryCount = {};
 
-                <div class="chart-label">
-                    02 — CUSTOMER PREFERENCE
-                </div>
+        youngCustomers.forEach(function(item) {
 
-                <h3>Product Recommendation</h3>
+            const category = (item["Department Name"] || "").trim();
 
-                <p>
-                    Proporsi pelanggan yang merekomendasikan
-                    dan tidak merekomendasikan produk.
-                </p>
+            if (!category) return;
 
-                <div class="chart-container">
-                    <canvas id="pieChart"></canvas>
-                </div>
+            const rating = Number(item.Rating);
 
-            </div>
+            if (!Number.isFinite(rating)) return;
 
+            if (!categoryRating[category]) {
 
-            <!-- LINE CHART -->
-            <div class="chart-card reveal">
+                categoryRating[category] = 0;
+                categoryCount[category] = 0;
 
-                <div class="chart-label">
-                    03 — AGE PATTERN
-                </div>
+            }
 
-                <h3>Fashion Rating by Age</h3>
+            categoryRating[category] += rating;
+            categoryCount[category]++;
 
-                <p>
-                    Perbandingan rata-rata rating berdasarkan
-                    usia pelanggan 18–29 tahun.
-                </p>
+        });
 
-                <div class="chart-container">
-                    <canvas id="lineChart"></canvas>
-                </div>
 
-            </div>
+        const categoryLabels = Object.keys(categoryRating);
 
-        </section>
+        const averageCategoryRating = categoryLabels.map(function(category) {
 
+            return categoryRating[category] / categoryCount[category];
 
-        <!-- INSIGHTS -->
-        <section class="footer-info reveal" id="insights">
+        });
 
-            <p class="section-number">03 / DATA INSIGHT</p>
 
-            <h3>Every review tells a story.</h3>
+        const barColors = [
+            "#d9ff42",
+            "#ff7899",
+            "#6c72cb",
+            "#54b7a5",
+            "#f3b45c",
+            "#a9a59b"
+        ];
 
-            <p>
-                Visualisasi ini membantu memahami pola penilaian
-                dan rekomendasi pelanggan terhadap produk fashion.
-                Bar Chart memperlihatkan perbedaan rata-rata rating
-                antarkategori, Pie Chart menunjukkan proporsi
-                rekomendasi, sedangkan Line Chart memperlihatkan
-                pola rating berdasarkan usia.
-            </p>
 
-            <div class="data-note">
+        new Chart(document.getElementById("barChart"), {
 
-                <strong>NOTE ON DATA</strong>
+            type: "bar",
 
-                <p>
-                    Dataset berasal dari ulasan pelanggan e-commerce
-                    pakaian wanita dan bukan survei khusus Gen Z Indonesia.
-                    Rentang usia 18–29 tahun digunakan sebagai kelompok
-                    analisis. Hasilnya tidak mewakili seluruh populasi
-                    Gen Z.
-                </p>
+            plugins: [softChartEffect],
 
-            </div>
+            data: {
 
-        </section>
+                labels: categoryLabels,
 
+                datasets: [{
 
-        <!-- DATA SOURCE -->
-        <section class="source-info reveal">
+                    label: "Average Rating",
 
-            <p class="section-number">DATA SOURCE</p>
+                    data: averageCategoryRating,
 
-            <h4>Women's E-Commerce Clothing Reviews</h4>
+                    backgroundColor: barColors,
 
-            <p>
-                Dataset Kaggle oleh nicapotato.
-            </p>
+                    originalColors: barColors,
 
-            <a href="https://www.kaggle.com/datasets/nicapotato/womens-ecommerce-clothing-reviews"
-               target="_blank"
-               rel="noopener noreferrer">
-                VIEW ORIGINAL DATASET ↗
-            </a>
+                    borderRadius: 9,
 
-        </section>
+                    borderSkipped: false
 
-    </main>
+                }]
 
+            },
 
-    <!-- FOOTER -->
-    <footer>
+            options: {
 
-        <span>✳ FITCHECK — FASHION INSIGHTS</span>
+                responsive: true,
+                maintainAspectRatio: false,
 
-        <span>HTML | CSS | JAVASCRIPT | CHART.JS</span>
+                animation: {
+                    duration: 900,
+                    easing: "easeOutQuart"
+                },
 
-    </footer>
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
 
-</div>
+                plugins: {
 
+                    title: {
+                        display: true,
+                        text: "Average Product Rating by Department"
+                    },
 
-<!-- BACK TO TOP -->
-<button id="backToTop" aria-label="Back to top">
-    ↑
-</button>
+                    legend: {
+                        display: false
+                    },
 
+                    tooltip: {
 
-<!-- JAVASCRIPT -->
-<script src="script.js"></script>
+                        backgroundColor: "#22221f",
+                        padding: 12,
 
-</body>
-</html>
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return " Average rating: " +
+                                    context.parsed.y.toFixed(2);
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+                        max: 5,
+
+                        title: {
+                            display: true,
+                            text: "Average Rating (1–5)"
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+                            display: true,
+                            text: "Clothing Department"
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+
+        /* =========================
+           PIE CHART
+        ========================= */
+
+        const pieColors = [
+            "#d9ff42",
+            "#ff7899"
+        ];
+
+
+        new Chart(document.getElementById("pieChart"), {
+
+            type: "pie",
+
+            plugins: [softChartEffect],
+
+            data: {
+
+                labels: [
+                    "Recommended",
+                    "Not Recommended"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        recommended,
+                        notRecommended
+                    ],
+
+                    backgroundColor: pieColors,
+
+                    originalColors: pieColors,
+
+                    borderWidth: 3,
+
+                    borderColor: "#fffdf8",
+
+                    hoverOffset: 12
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                animation: {
+                    duration: 900,
+                    easing: "easeOutQuart"
+                },
+
+                plugins: {
+
+                    title: {
+                        display: true,
+                        text: "Product Recommendation Distribution"
+                    },
+
+                    legend: {
+                        display: true,
+                        position: "bottom"
+                    },
+
+                    tooltip: {
+
+                        backgroundColor: "#22221f",
+                        padding: 12,
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                const value = context.raw;
+
+                                const percentage = totalReviews > 0
+                                    ? (value / totalReviews * 100).toFixed(1)
+                                    : 0;
+
+                                return context.label + ": " +
+                                    value.toLocaleString("id-ID") +
+                                    " (" + percentage + "%)";
+
+                            }
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+
+        /* =========================
+           LINE CHART
+        ========================= */
+
+        const ageRating = {};
+        const ageCount = {};
+
+        youngCustomers.forEach(function(item) {
+
+            const age = Number(item.Age);
+            const rating = Number(item.Rating);
+
+            if (!Number.isFinite(age) || !Number.isFinite(rating)) {
+                return;
+            }
+
+            if (!ageRating[age]) {
+
+                ageRating[age] = 0;
+                ageCount[age] = 0;
+
+            }
+
+            ageRating[age] += rating;
+            ageCount[age]++;
+
+        });
+
+
+        const ages = Object.keys(ageRating)
+            .map(Number)
+            .sort(function(a, b) {
+                return a - b;
+            });
+
+
+        const averageAgeRating = ages.map(function(age) {
+
+            return ageRating[age] / ageCount[age];
+
+        });
+
+
+        new Chart(document.getElementById("lineChart"), {
+
+            type: "line",
+
+            plugins: [softChartEffect],
+
+            data: {
+
+                labels: ages,
+
+                datasets: [{
+
+                    label: "Average Rating",
+
+                    data: averageAgeRating,
+
+                    borderColor: "#6c72cb",
+
+                    backgroundColor: "rgba(108, 114, 203, 0.15)",
+
+                    originalColors: ["rgba(108, 114, 203, 0.15)"],
+
+                    fill: true,
+
+                    tension: 0.35,
+
+                    pointRadius: 4,
+
+                    pointHoverRadius: 8,
+
+                    pointBackgroundColor: "#ff7899",
+
+                    pointBorderColor: "#fffdf8",
+
+                    pointBorderWidth: 2
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+                maintainAspectRatio: false,
+
+                animation: {
+                    duration: 900,
+                    easing: "easeOutQuart"
+                },
+
+                interaction: {
+                    intersect: false,
+                    mode: "index"
+                },
+
+                plugins: {
+
+                    title: {
+                        display: true,
+                        text: "Average Rating by Customer Age"
+                    },
+
+                    tooltip: {
+
+                        backgroundColor: "#22221f",
+                        padding: 12,
+
+                        callbacks: {
+
+                            label: function(context) {
+
+                                return " Average rating: " +
+                                    context.parsed.y.toFixed(2);
+
+                            }
+
+                        }
+
+                    }
+
+                },
+
+                scales: {
+
+                    y: {
+
+                        min: 1,
+                        max: 5,
+
+                        title: {
+                            display: true,
+                            text: "Average Rating"
+                        }
+
+                    },
+
+                    x: {
+
+                        title: {
+                            display: true,
+                            text: "Customer Age"
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+        console.log("FITCHECK dataset berhasil dimuat.");
+        console.log("Total reviews:", totalReviews);
+        console.log("Average rating:", averageRating);
+        console.log("Recommendation rate:", recommendRate);
+        console.log("Valid categories:", totalCategory);
+
+    },
+
+    error: function(error) {
+
+        console.error("Error membaca dataset:", error);
+
+        document.getElementById("totalReviews").innerText = "Error";
+        document.getElementById("averageRating").innerText = "Error";
+        document.getElementById("recommendRate").innerText = "Error";
+        document.getElementById("totalCategory").innerText = "Error";
+
+        alert(
+            "Dataset gagal dibaca. Pastikan clothing_reviews.csv berada dalam folder yang sama dengan index.html."
+        );
+
+    }
+
+});
+
+
+/* =========================
+   SCROLL REVEAL
+========================= */
+
+const revealElements = document.querySelectorAll(".reveal");
+
+if ("IntersectionObserver" in window) {
+
+    const revealObserver = new IntersectionObserver(
+
+        function(entries, observer) {
+
+            entries.forEach(function(entry) {
+
+                if (entry.isIntersecting) {
+
+                    entry.target.classList.add("show");
+
+                    observer.unobserve(entry.target);
+
+                }
+
+            });
+
+        },
+
+        {
+            threshold: 0.12
+        }
+
+    );
+
+    revealElements.forEach(function(element) {
+
+        revealObserver.observe(element);
+
+    });
+
+} else {
+
+    revealElements.forEach(function(element) {
+
+        element.classList.add("show");
+
+    });
+
+}
+
+
+/* =========================
+   SCROLL PROGRESS
+========================= */
+
+const progressBar = document.createElement("div");
+
+progressBar.id = "scrollProgress";
+
+document.body.appendChild(progressBar);
+
+
+function updateScrollProgress() {
+
+    const scrollTop = window.scrollY;
+
+    const documentHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+    const progress = documentHeight > 0
+        ? (scrollTop / documentHeight) * 100
+        : 0;
+
+    progressBar.style.width = progress + "%";
+
+}
+
+window.addEventListener("scroll", updateScrollProgress);
+
+
+/* =========================
+   ACTIVE NAVIGATION
+========================= */
+
+const navLinks = document.querySelectorAll(".section-nav a");
+
+const sections = document.querySelectorAll(
+    "#about, #overview, #visualization, #insights"
+);
+
+if ("IntersectionObserver" in window) {
+
+    const sectionObserver = new IntersectionObserver(
+
+        function(entries) {
+
+            entries.forEach(function(entry) {
+
+                if (entry.isIntersecting) {
+
+                    navLinks.forEach(function(link) {
+
+                        link.classList.remove("active");
+
+                        if (
+                            link.getAttribute("href") ===
+                            "#" + entry.target.id
+                        ) {
+
+                            link.classList.add("active");
+
+                        }
+
+                    });
+
+                }
+
+            });
+
+        },
+
+        {
+            rootMargin: "-25% 0px -65% 0px"
+        }
+
+    );
+
+    sections.forEach(function(section) {
+
+        sectionObserver.observe(section);
+
+    });
+
+}
+
+
+/* =========================
+   BACK TO TOP
+========================= */
+
+const backToTop = document.getElementById("backToTop");
+
+window.addEventListener("scroll", function() {
+
+    if (window.scrollY > 400) {
+
+        backToTop.classList.add("show");
+
+    } else {
+
+        backToTop.classList.remove("show");
+
+    }
+
+});
+
+backToTop.addEventListener("click", function() {
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+
+});
