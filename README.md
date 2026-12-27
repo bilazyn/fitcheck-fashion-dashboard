@@ -2,13 +2,9 @@
 
 ## 1. Deskripsi Proyek
 
-FITCHECK merupakan dashboard visualisasi data
-yang dibuat untuk menganalisis ulasan pelanggan
-pada produk fashion di e-commerce.
+FITCHECK merupakan dashboard visualisasi data yang dibuat untuk menganalisis ulasan pelanggan pada produk fashion di e-commerce.
 
-Dashboard ini berfokus pada pelanggan berusia
-18 sampai 29 tahun untuk melihat pola penilaian
-produk dan rekomendasi pelanggan.
+Dashboard ini berfokus pada pelanggan berusia 18 sampai 29 tahun untuk melihat pola penilaian produk dan rekomendasi pelanggan.
 
 ## 2. Tujuan Dashboard
 
@@ -40,39 +36,32 @@ Analisis dashboard menggunakan filter usia
 
 Catatan:
 Dataset ini bukan survei khusus Gen Z Indonesia.
-Hasil analisis hanya menggambarkan data
-pelanggan yang tersedia dalam dataset.
+Hasil analisis hanya menggambarkan data pelanggan yang tersedia dalam dataset dan tidak mewakili seluruh populasi Gen Z.
 
 ## 4. Visualisasi Dashboard
 
 ### A. Bar Chart
 
 Judul:
-Fashion Rating by Category
+Average Product Rating by Department
 
-Visualisasi ini digunakan untuk membandingkan
-rata-rata rating berdasarkan kategori pakaian.
+Visualisasi ini digunakan untuk membandingkan rata-rata rating berdasarkan kategori atau departemen pakaian.
 
 ### B. Pie Chart
 
 Judul:
-Product Recommendation
+Product Recommendation Distribution
 
-Visualisasi ini menunjukkan perbandingan
-produk yang direkomendasikan dan tidak
-direkomendasikan oleh pelanggan.
+Visualisasi ini menunjukkan perbandingan produk yang direkomendasikan dan tidak direkomendasikan oleh pelanggan.
 
 ### C. Line Chart
 
 Judul:
-Fashion Rating by Age
+Average Rating by Customer Age
 
-Visualisasi ini menunjukkan perubahan
-rata-rata rating berdasarkan usia pelanggan
-18 sampai 29 tahun.
+Visualisasi ini menunjukkan pola rata-rata rating berdasarkan usia pelanggan 18 sampai 29 tahun.
 
-Grafik ini menunjukkan pola antarusia,
-bukan tren berdasarkan waktu.
+Grafik ini menunjukkan pola antarusia, bukan tren berdasarkan waktu.
 
 ## 5. Teknologi yang Digunakan
 
@@ -82,18 +71,10 @@ bukan tren berdasarkan waktu.
 - Chart.js
 - Papa Parse
 
-## 6. Cara Menjalankan Dashboard
-
-1. Download seluruh file proyek.
-2. Buka folder menggunakan Visual Studio Code.
-3. Jalankan index.html menggunakan Live Server.
-4. Dashboard akan membaca dataset CSV
-   secara otomatis.
-
-## 7. Deployment
+## 6. Deployment
 
 GitHub Repository:
-(isi link GitHub)
+https://github.com/bilazyn/fitcheck-fashion-dashboard
 
 Vercel Deployment:
-(isi link Vercel)
+https://fitcheck-fashion-dashboard.vercel.app/
