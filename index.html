@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>FITCHECK - Fashion Insights</title>
+
+    <!-- Google Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Papa Parse untuk membaca CSV -->
+    <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- HEADER -->
+        <header>
+            <div class="logo">✳ FITCHECK</div>
+
+            <div class="header-text">
+                FASHION INSIGHTS / 2025
+            </div>
+        </header>
+
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div class="hero-content">
+
+                <p class="subtitle">THE FASHION REPORT</p>
+
+                <h1>
+                    Style speaks.<br>
+                    <span>Data tells.</span>
+                </h1>
+
+                <p class="description">
+                    Exploring fashion reviews, customer ratings,
+                    and shopping preferences among young consumers.
+                </p>
+
+                <div class="hero-info">
+                    <span>AGE 18–29</span>
+                    <span>•</span>
+                    <span>FASHION</span>
+                    <span>•</span>
+                    <span>SHOPPING</span>
+                </div>
+
+            </div>
+
+            <div class="hero-circle">
+                <span>YOUR</span>
+                <strong>STYLE<br>YOUR<br>VOICE</strong>
+            </div>
+
+        </section>
+
+
+        <!-- DATA INFORMATION -->
+        <section class="information">
+
+            <strong>ABOUT THIS DASHBOARD</strong>
+
+            <p>
+                Dashboard ini menganalisis ulasan pelanggan
+                e-commerce pakaian dengan rentang usia 18–29 tahun.
+                Data diambil dari dataset Women's E-Commerce
+                Clothing Reviews di Kaggle.
+            </p>
+
+        </section>
+
+
+        <!-- STATISTICS -->
+        <section class="section-title">
+
+            <div>
+                <p class="section-number">01 / OVERVIEW</p>
+                <h2>Fashion at a glance.</h2>
+            </div>
+
+        </section>
+
+
+        <section class="stats">
+
+            <div class="stat-card dark">
+
+                <p>TOTAL REVIEWS</p>
+
+                <h3 id="totalReviews">0</h3>
+
+                <span>Jumlah ulasan pelanggan</span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>AVERAGE RATING</p>
+
+                <h3 id="averageRating">0</h3>
+
+                <span>Rating dari skala 1–5</span>
+
+            </div>
+
+
+            <div class="stat-card lime">
+
+                <p>RECOMMENDATION RATE</p>
+
+                <h3 id="recommendRate">0%</h3>
+
+                <span>Produk yang direkomendasikan</span>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <p>FASHION CATEGORY</p>
+
+                <h3 id="totalCategory">0</h3>
+
+                <span>Jumlah kategori pakaian</span>
+
+            </div>
+
+        </section>
+
+
+        <!-- CHART SECTION -->
+        <section class="section-title">
+
+            <div>
+                <p class="section-number">02 / DATA VISUALIZATION</p>
+
+                <h2>Explore the fashion trends.</h2>
+            </div>
+
+        </section>
+
+
+        <section class="chart-grid">
+
+
+            <!-- BAR CHART -->
+            <div class="chart-card full">
+
+                <h3>01. Fashion Rating by Category</h3>
+
+                <p>
+                    Perbandingan rata-rata rating berdasarkan
+                    kategori pakaian.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="barChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- PIE CHART -->
+            <div class="chart-card">
+
+                <h3>02. Product Recommendation</h3>
+
+                <p>
+                    Perbandingan produk yang direkomendasikan
+                    dan tidak direkomendasikan.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+            </div>
+
+
+            <!-- LINE CHART -->
+            <div class="chart-card">
+
+                <h3>03. Fashion Rating by Age</h3>
+
+                <p>
+                    Perubahan rata-rata rating berdasarkan
+                    kelompok usia 18–29 tahun.
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="lineChart"></canvas>
+                </div>
+
+            </div>
+
+
+        </section>
+
+
+        <!-- FOOTER INFORMATION -->
+        <section class="footer-info">
+
+            <h3>Data tells a different story.</h3>
+
+            <p>
+                Visualisasi ini membantu memahami pola penilaian
+                dan rekomendasi pelanggan terhadap produk fashion.
+                Hasil analisis terbatas pada dataset yang digunakan
+                dan tidak mewakili seluruh konsumen Gen Z.
+            </p>
+
+        </section>
+
+
+        <footer>
+
+            <span>FITCHECK - FASHION INSIGHTS</span>
+
+            <span>HTML | CSS | JAVASCRIPT | CHART.JS</span>
+
+        </footer>
+
+    </div>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
+</body>
+</html>
